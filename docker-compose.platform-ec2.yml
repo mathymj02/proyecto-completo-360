@@ -109,6 +109,25 @@ services:
       JAVA_OPTS: "-Xms128m -Xmx256m"
     networks: [platform-network]
 
+  platform-admin:
+    # API privada de gestión. La imagen aporta los clientes kafka-topics y
+    # kafka-configs; Python sirve HTTP y usa Management API para RabbitMQ.
+    image: confluentinc/cp-kafka:7.6.15
+    entrypoint: ["python3", "/opt/platform-admin/platform-admin.py"]
+    restart: unless-stopped
+    mem_limit: 384m
+    depends_on: [kafka-1, kafka-2, kafka-3, rabbitmq-1]
+    ports: ["127.0.0.1:8091:8091"]
+    volumes: ["./scripts/platform-admin.py:/opt/platform-admin/platform-admin.py:ro"]
+    environment:
+      ADMIN_TOKEN: ${ADMIN_TOKEN:?Genera ADMIN_TOKEN en .env local}
+      KAFKA_BOOTSTRAP_SERVERS: "kafka-1:9092,kafka-2:9092,kafka-3:9092"
+      KAFKA_HEAP_OPTS: "-Xms64m -Xmx192m"
+      RABBIT_MGMT_URL: "http://rabbitmq-1:15672"
+      RABBIT_USER: ${RABBIT_USER:?Define RABBIT_USER en .env}
+      RABBIT_PASSWORD: ${RABBIT_PASSWORD:?Define RABBIT_PASSWORD en .env}
+    networks: [platform-network]
+
   rabbitmq-1:
     image: rabbitmq:3.12-management-alpine
     hostname: rabbitmq-1
