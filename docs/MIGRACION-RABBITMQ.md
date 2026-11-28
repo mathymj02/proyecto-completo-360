@@ -57,3 +57,14 @@ Si falla el arranque o el consumo, recrear los cuatro servicios con `base` sin
 el overlay Rabbit. **Revisar antes las colas del clúster nuevo:** cualquier
 mensaje ya publicado allí seguirá allí; volver al broker antiguo no lo mueve
 automáticamente. No borrar ninguno de los volúmenes Rabbit durante la prueba.
+
+## Estado observado el 28-11-2026
+
+La migración de configuración está aplicada. El productor y los tres
+consumidores apuntan a `172.31.42.125`; catálogo, notificaciones y envíos
+establecieron tres conexiones AMQP `running` desde la EC2 original. Los cuatro
+servicios arrancaron y el frontend siguió respondiendo `200`. Se guardaron
+etiquetas `rollback-rabbit-20261128` para sus imágenes anteriores. El broker
+viejo y sus volúmenes siguen disponibles. Aún falta publicar una orden nueva
+para confirmar el flujo completo, el destino topic y el comportamiento al
+detener temporalmente catálogo.
