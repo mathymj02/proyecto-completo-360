@@ -29,6 +29,7 @@ azure:
 payments:
   card-hash-salt: ${CARD_HASH_SALT}
   frontend-base-url: ${FRONTEND_BASE_URL}
+  allowed-origins: ${FRONTEND_ORIGINS:${FRONTEND_BASE_URL}}
   webpay:
     base-url: ${WEBPAY_BASE_URL:https://webpay3gint.transbank.cl}
     commerce-code: ${WEBPAY_COMMERCE_CODE}

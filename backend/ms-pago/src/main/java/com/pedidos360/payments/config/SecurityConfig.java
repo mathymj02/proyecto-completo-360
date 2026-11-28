@@ -19,12 +19,13 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
+import java.util.Arrays;
 
 @Configuration
 public class SecurityConfig {
     @Value("${azure.tenant-id}") private String tenantId;
     @Value("${azure.client-id}") private String clientId;
-    @Value("${payments.frontend-base-url}") private String frontendOrigin;
+    @Value("${payments.allowed-origins}") private String allowedOrigins;
 
     @Bean
     SecurityFilterChain security(HttpSecurity http) throws Exception {
@@ -55,7 +56,8 @@ public class SecurityConfig {
 
     private UrlBasedCorsConfigurationSource corsSource() {
         CorsConfiguration cors = new CorsConfiguration();
-        cors.setAllowedOrigins(List.of(frontendOrigin));
+        cors.setAllowedOrigins(Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim).filter(origin -> !origin.isBlank()).distinct().toList());
         cors.setAllowedMethods(List.of("GET", "POST", "OPTIONS"));
         cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

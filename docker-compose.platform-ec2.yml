@@ -180,6 +180,7 @@ services:
       KAFKA_BOOTSTRAP_SERVERS: "kafka-1:9092,kafka-2:9092,kafka-3:9092"
       CARD_HASH_SALT: ${CARD_HASH_SALT:?Define CARD_HASH_SALT en .env}
       FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:?Define FRONTEND_BASE_URL en .env}
+      FRONTEND_ORIGINS: "${FRONTEND_ORIGIN:?Define FRONTEND_ORIGIN en .env},https://d4ehy77hhb.execute-api.us-east-1.amazonaws.com"
       WEBPAY_COMMERCE_CODE: ${WEBPAY_COMMERCE_CODE:?Define WEBPAY_COMMERCE_CODE en .env}
       WEBPAY_API_KEY: ${WEBPAY_API_KEY:?Define WEBPAY_API_KEY en .env}
     networks: [platform-network]
