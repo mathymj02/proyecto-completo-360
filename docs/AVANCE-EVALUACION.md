@@ -20,6 +20,8 @@ Actualizado el 28 de noviembre de 2026. **Implementado en código** significa qu
 
 **Persistencia e idempotencia 28-11-2026:** se detuvo temporalmente `catalogo-api` y se reenvió a `stock_queue` una copia persistente de `ORD-EC8733FC`, tomada de `orders_audit_queue` sin retirar el original. RabbitMQ mostró `stock_queue Ready=1`, `Unacked=0` y la auditoría en `Ready=1`. Tras reiniciar catálogo, `stock_queue` volvió a `Ready=0`, `Unacked=0`; el consumidor registró «Orden ya procesada, se omite: ORD-EC8733FC». Esto demuestra retención del mensaje durante la caída del consumidor y evita un segundo descuento de stock. El frontend y el resto de servicios no se recrearon para la prueba.
 
+**Pruebas de pagos 28-11-2026:** la suite `PaymentServiceTest` corrió en un contenedor Maven de Linux sobre la EC2 nueva: 5 pruebas, 0 fallas y 0 errores. Además del límite de cuatro intentos y la URL de retorno, comprueba que un resultado `FAILED` de Webpay y un monto distinto nunca pasan a `AUTHORIZED`. Son pruebas del servicio con Webpay simulado; aún falta demostrar un rechazo real en el ambiente de integración.
+
 | Requisito | Estado comprobado | Falta para demostrarlo |
 | --- | --- | --- |
 | Angular, Entra ID, JWT, API Gateway para API y RabbitMQ básico | Demostrado en evaluación anterior: compra encolada con catálogo detenido y stock actualizado al reiniciarlo. | Repetir tras el nuevo despliegue; probar token válido e inválido. |
