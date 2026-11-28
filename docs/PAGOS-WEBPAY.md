@@ -66,7 +66,8 @@ de retorno original.
 El 28-11-2026 se verificó un pago aprobado en integración: el commit respondió
 `200`, MariaDB registró un `AUTHORIZED` y la orden `ORD-EC8733FC` fue publicada
 en RabbitMQ y consumida por catálogo, notificaciones y envíos. Aún falta
-probar rechazo y recuperación ante fallos de publicación. Una transacción
+probar rechazo y recuperación ante fallos de publicación. El correo SMTP no
+salió: el consumidor de notificaciones envió ese mensaje a su DLQ. Una transacción
 aprobada y una orden son operaciones distintas;
 si falla la publicación de orden tras aprobarse el pago, la interfaz debe
 mostrar el error y evitar repetir el cobro.

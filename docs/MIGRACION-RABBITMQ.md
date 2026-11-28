@@ -68,3 +68,12 @@ etiquetas `rollback-rabbit-20261128` para sus imágenes anteriores. El broker
 viejo y sus volúmenes siguen disponibles. Aún falta publicar una orden nueva
 para confirmar el flujo completo, el destino topic y el comportamiento al
 detener temporalmente catálogo.
+
+La compra Webpay `ORD-EC8733FC` confirmó luego publicación y consumo en las
+tres colas principales; la copia topic quedó en `orders_audit_queue`. Catálogo
+descontó stock y envíos generó una guía. Notificaciones recibió la orden, pero
+el envío SMTP falló y su mensaje fue a `notifications_dlq`. Esto demuestra el
+camino de error; no se debe afirmar que se envió correo. Para probar
+persistencia sin una segunda deducción de stock, usar una copia de esa orden
+ya procesada mediante `scripts/smoke-rabbit-persistence.py`, con catálogo
+detenido; el consumidor la descartará por `orderId` duplicado al reiniciarse.

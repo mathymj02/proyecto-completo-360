@@ -16,7 +16,8 @@ o cambiar direcciones IP públicas.
 
 | Tema | Evidencia disponible | Límite que debes mencionar |
 | --- | --- | --- |
-| RabbitMQ nuevo | Dos nodos en clúster, tres colas principales, tres DLQ, exchange directo y topic; los tres rechazos sintéticos llegaron a sus DLQ. `ORD-EC8733FC` fue consumida por los tres servicios y auditada por topic | Falta repetir persistencia con catálogo detenido en el clúster nuevo |
+| RabbitMQ nuevo | Dos nodos en clúster, tres colas principales, tres DLQ, exchange directo y topic; los tres rechazos sintéticos llegaron a sus DLQ. `ORD-EC8733FC` llegó a los tres consumidores y a la cola topic. El envío SMTP falló y la notificación real pasó a `notifications_dlq` | Falta repetir persistencia con catálogo detenido en el clúster nuevo; no afirmar correo enviado |
+| Administración | `platform-admin` en localhost con token: smoke test creó, modificó y eliminó un topic de tres particiones/réplicas, cola, exchange y binding `demo-` | Mostrar el resultado y explicar que `demo-` protege recursos reales |
 | Webpay Plus | Un pago de integración `AUTHORIZED` produjo `ORD-EC8733FC`, registrada por los tres consumidores | Faltan rechazo y cuarto intento bloqueado observados en AWS |
 | API Gateway | Frontend, login, catálogo, CORS y analítica respondieron por Gateway | El origen HTTP público de EC2 y el certificado autofirmado son decisiones de laboratorio |
 | GitHub | Código, Compose y documentación en `main` | `.env`, contraseñas y clave TLS no se publican |
