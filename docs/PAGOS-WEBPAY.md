@@ -8,7 +8,7 @@ prueba descritas en su documentación.
 
 ## Flujo
 
-1. Desde el frontend abierto en la URL de API Gateway, Angular envía el total
+1. Desde el frontend abierto en la URL de API Gateway o la IP HTTPS de EC2, Angular envía el total
    y un **alias de prueba** a `POST /api/v1/payments`. El alias nunca es un
    número de tarjeta.
 2. Nginx de la EC2 original envía la solicitud por la red privada a `ms-pago`
@@ -16,8 +16,10 @@ prueba descritas en su documentación.
    el intento en su propia MariaDB y solicita a Webpay un token y una URL.
 3. El navegador envía el token a la página de Webpay. La tarjeta se introduce
    solo allí. El backend no recibe PAN ni CVV.
-4. Webpay regresa a `/api/v1/payments/return/:paymentId` del mismo origen donde
-   empezó la compra. Esta ruta acepta GET y POST y responde 303 hacia la
+4. `ms-pago` compara el encabezado `Origin` con la lista CORS permitida y envía
+   a Webpay la URL de retorno del mismo origen donde empezó la compra. Si no
+   recibe `Origin`, usa la URL base configurada. Webpay regresa a
+   `/api/v1/payments/return/:paymentId`. Esta ruta acepta GET y POST y responde 303 hacia la
    pantalla Angular. El token viaja en el fragmento URL, que el navegador no
    envía al servidor frontend. Angular envía `token_ws` a `ms-pago`, que confirma la
    transacción con Webpay y compara ID, monto, estado y código de respuesta.
@@ -55,10 +57,12 @@ privada de la EC2 nueva; su grupo de seguridad debe aceptar TCP 8087 desde el
 grupo de seguridad de la EC2 original. El frontend usa la ruta del Gateway
 para llamar a `/api/v1/payments`, que pasa por Nginx y llega a `ms-pago`.
 
-La URL de retorno se configura como el origen HTTPS del Gateway. Abrir la
-compra desde ese mismo origen: la orden pendiente vive en `sessionStorage`,
-que el navegador separa por origen. Si se abre la tienda desde la IP HTTPS
-de EC2 y Webpay retorna al Gateway, la orden pendiente no estará disponible.
+La URL base de retorno se configura como el origen HTTPS del Gateway. En
+peticiones del navegador, `ms-pago` usa el origen real de la compra si figura
+en `FRONTEND_ORIGINS`; esto permite la URL de Gateway y la IP HTTPS de EC2.
+La orden pendiente vive en `sessionStorage`, que el navegador separa por
+origen. Las transacciones iniciadas antes de esta corrección conservan su URL
+de retorno original.
 El botón de Webpay está visible para la prueba, pero no afirmar que funciona
 de extremo a extremo hasta comprobar inicio, aprobación, rechazo, retorno y
 publicación de orden en el ambiente de integración. Una transacción aprobada y una orden son operaciones distintas;
