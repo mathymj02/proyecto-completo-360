@@ -20,9 +20,10 @@ public class PaymentVerifier {
     }
 
     public boolean isAllowed(String paymentId, Double total, String authorization) {
-        if (!required) return true;
-        if (paymentId == null || paymentId.isBlank() || total == null
-                || authorization == null || !authorization.startsWith("Bearer ")) return false;
+        // La compra normal no envía paymentId. Si se declara uno, verificarlo
+        // siempre con ms-pago, aunque la compra sin pago siga habilitada.
+        if (paymentId == null || paymentId.isBlank()) return !required;
+        if (total == null || authorization == null || !authorization.startsWith("Bearer ")) return false;
         try {
             PaymentStatus payment = client.get().uri("/{id}", paymentId)
                     .header("Authorization", authorization)
