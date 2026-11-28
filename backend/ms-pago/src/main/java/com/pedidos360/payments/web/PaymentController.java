@@ -45,8 +45,9 @@ public class PaymentController {
 
     @PostMapping
     public ResponseEntity<PaymentService.StartResult> start(
-            @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody StartPaymentRequest request) {
-        PaymentService.StartResult result = payments.start(userId(jwt), request);
+            @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody StartPaymentRequest request,
+            @RequestHeader(value = "Origin", required = false) String origin) {
+        PaymentService.StartResult result = payments.start(userId(jwt), request, origin);
         return result.status().equals("BLOCKED")
                 ? ResponseEntity.status(429).body(result)
                 : ResponseEntity.status(201).body(result);

@@ -11,7 +11,10 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
 import java.util.HexFormat;
+import java.util.Arrays;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class PaymentService {
@@ -20,23 +23,28 @@ public class PaymentService {
     private final PaymentEvents events;
     private final String salt;
     private final String frontendBaseUrl;
+    private final Set<String> allowedOrigins;
 
     public record StartResult(String paymentId, String status, String url, String token) {}
     public record StatusResult(String paymentId, String status, BigDecimal amount) {}
 
     public PaymentService(PaymentRepository repository, WebpayClient webpay, PaymentEvents events,
                           @Value("${payments.card-hash-salt}") String salt,
-                          @Value("${payments.frontend-base-url}") String frontendBaseUrl) {
+                          @Value("${payments.frontend-base-url}") String frontendBaseUrl,
+                          @Value("${payments.allowed-origins}") String allowedOrigins) {
         this.repository = repository;
         this.webpay = webpay;
         this.events = events;
         this.salt = salt;
         this.frontendBaseUrl = frontendBaseUrl.replaceAll("/+$", "");
+        this.allowedOrigins = Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim).filter(origin -> !origin.isBlank())
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     // La politica de 10 s usa un alias de prueba. Webpay Plus captura la tarjeta
     // en su propia pagina y no entrega al comercio un identificador estable.
-    public StartResult start(String userId, StartPaymentRequest request) {
+    public StartResult start(String userId, StartPaymentRequest request, String origin) {
         String fingerprint = fingerprint(request.cardAlias());
         String paymentId = "PAY-" + UUID.randomUUID().toString().replace("-", "").substring(0, 20);
         Payment payment = new Payment(paymentId, userId, request.amount(), fingerprint, Instant.now());
@@ -52,7 +60,9 @@ public class PaymentService {
             return new StartResult(paymentId, "BLOCKED", null, null);
         }
         try {
-            String returnUrl = frontendBaseUrl + "/api/v1/payments/return/" + paymentId;
+            String returnOrigin = origin != null && allowedOrigins.contains(origin)
+                    ? origin : frontendBaseUrl;
+            String returnUrl = returnOrigin + "/api/v1/payments/return/" + paymentId;
             WebpayClient.StartResult webpayResult = webpay.create(paymentId, userId,
                     request.amount(), returnUrl);
             payment.setWebpayToken(webpayResult.token());

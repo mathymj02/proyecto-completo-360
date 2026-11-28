@@ -19,6 +19,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
+import org.mockito.ArgumentCaptor;
 
 class PaymentServiceTest {
     @Test
@@ -39,13 +40,13 @@ class PaymentServiceTest {
         when(webpay.create(anyString(), anyString(), any(BigDecimal.class), anyString()))
                 .thenReturn(new WebpayClient.StartResult("token-test", "https://test.example/pay"));
         PaymentService service = new PaymentService(repository, webpay, events,
-                "salt-de-prueba", "https://frontend.example");
+                "salt-de-prueba", "https://frontend.example", "https://frontend.example,https://ec2.example");
         StartPaymentRequest request = new StartPaymentRequest(BigDecimal.valueOf(1000), "tarjetaDemo");
 
-        assertEquals("INITIATED", service.start("usuario-1", request).status());
-        assertEquals("INITIATED", service.start("usuario-1", request).status());
-        assertEquals("INITIATED", service.start("usuario-1", request).status());
-        assertEquals("BLOCKED", service.start("usuario-1", request).status());
+        assertEquals("INITIATED", service.start("usuario-1", request, null).status());
+        assertEquals("INITIATED", service.start("usuario-1", request, null).status());
+        assertEquals("INITIATED", service.start("usuario-1", request, null).status());
+        assertEquals("BLOCKED", service.start("usuario-1", request, null).status());
         verify(webpay, times(3)).create(anyString(), anyString(), any(BigDecimal.class), anyString());
         verify(events).publish(eq("usuario-1"), anyString(), eq("BLOCKED"), anyString());
     }
@@ -68,7 +69,7 @@ class PaymentServiceTest {
         when(webpay.create(anyString(), anyString(), any(BigDecimal.class), anyString()))
                 .thenReturn(new WebpayClient.StartResult("token-test", "https://test.example/pay"));
         PaymentService service = new PaymentService(repository, webpay, events,
-                "salt-de-prueba", "https://frontend.example");
+                "salt-de-prueba", "https://frontend.example", "https://frontend.example,https://ec2.example");
         StartPaymentRequest request = new StartPaymentRequest(BigDecimal.valueOf(1000), "tarjetaDemo");
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService pool = Executors.newFixedThreadPool(4);
@@ -77,7 +78,7 @@ class PaymentServiceTest {
             for (int i = 0; i < 4; i++) {
                 results.add(pool.submit(() -> {
                     start.await();
-                    return service.start("usuario-1", request).status();
+                    return service.start("usuario-1", request, null).status();
                 }));
             }
             start.countDown();
@@ -89,5 +90,28 @@ class PaymentServiceTest {
         } finally {
             pool.shutdownNow();
         }
+    }
+
+    @Test
+    void returnUrlUsesOnlyAnAllowedRequestOrigin() {
+        PaymentRepository repository = mock(PaymentRepository.class);
+        WebpayClient webpay = mock(WebpayClient.class);
+        PaymentEvents events = mock(PaymentEvents.class);
+        when(repository.countByCardFingerprintAndCreatedAtAfter(anyString(), any(Instant.class)))
+                .thenReturn(0L);
+        when(repository.save(any(Payment.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(webpay.create(anyString(), anyString(), any(BigDecimal.class), anyString()))
+                .thenReturn(new WebpayClient.StartResult("token-test", "https://test.example/pay"));
+        PaymentService service = new PaymentService(repository, webpay, events,
+                "salt-de-prueba", "https://frontend.example", "https://frontend.example,https://ec2.example");
+        StartPaymentRequest request = new StartPaymentRequest(BigDecimal.valueOf(1000), "tarjetaDemo");
+
+        service.start("usuario-1", request, "https://ec2.example");
+        service.start("usuario-1", request, "https://otro.example");
+
+        ArgumentCaptor<String> returnUrls = ArgumentCaptor.forClass(String.class);
+        verify(webpay, times(2)).create(anyString(), anyString(), any(BigDecimal.class), returnUrls.capture());
+        assertTrue(returnUrls.getAllValues().get(0).startsWith("https://ec2.example/api/v1/payments/return/"));
+        assertTrue(returnUrls.getAllValues().get(1).startsWith("https://frontend.example/api/v1/payments/return/"));
     }
 }
