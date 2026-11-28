@@ -1,0 +1,31 @@
+# Usar junto a la configuración Compose ya operativa en la EC2 original.
+# Conserva el broker anterior y sus datos para poder volver atrás.
+# Migrar orders-service primero; después los tres consumidores.
+services:
+  orders-service:
+    environment:
+      SPRING_RABBITMQ_HOST: ${PLATFORM_PRIVATE_IP:?Define PLATFORM_PRIVATE_IP en .env}
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: ${PLATFORM_RABBIT_USER:?Define PLATFORM_RABBIT_USER en .env}
+      SPRING_RABBITMQ_PASSWORD: ${PLATFORM_RABBIT_PASSWORD:?Define PLATFORM_RABBIT_PASSWORD en .env}
+
+  catalogo-api:
+    environment:
+      SPRING_RABBITMQ_HOST: ${PLATFORM_PRIVATE_IP:?Define PLATFORM_PRIVATE_IP en .env}
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: ${PLATFORM_RABBIT_USER:?Define PLATFORM_RABBIT_USER en .env}
+      SPRING_RABBITMQ_PASSWORD: ${PLATFORM_RABBIT_PASSWORD:?Define PLATFORM_RABBIT_PASSWORD en .env}
+
+  notifications-service:
+    environment:
+      SPRING_RABBITMQ_HOST: ${PLATFORM_PRIVATE_IP:?Define PLATFORM_PRIVATE_IP en .env}
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: ${PLATFORM_RABBIT_USER:?Define PLATFORM_RABBIT_USER en .env}
+      SPRING_RABBITMQ_PASSWORD: ${PLATFORM_RABBIT_PASSWORD:?Define PLATFORM_RABBIT_PASSWORD en .env}
+
+  envios-service:
+    environment:
+      SPRING_RABBITMQ_HOST: ${PLATFORM_PRIVATE_IP:?Define PLATFORM_PRIVATE_IP en .env}
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: ${PLATFORM_RABBIT_USER:?Define PLATFORM_RABBIT_USER en .env}
+      SPRING_RABBITMQ_PASSWORD: ${PLATFORM_RABBIT_PASSWORD:?Define PLATFORM_RABBIT_PASSWORD en .env}

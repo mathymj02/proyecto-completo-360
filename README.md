@@ -106,7 +106,7 @@ En la prueba de recuperación se detuvo `catalogo-api`, se efectuó una compra y
 
 El panel del RabbitMQ anterior está en el puerto `15672` del host de demostración (`http://100.48.154.224:15672/`), si la instancia y la regla de red están activas. `Ready` significa pendiente de entrega; `Unacked`, entregado y aún sin confirmación del consumidor. La [guía de fiabilidad de RabbitMQ](https://www.rabbitmq.com/docs/reliability) explica confirmaciones y acknowledgements.
 
-Las colas durables y los mensajes persistentes ayudan frente a reinicios del broker, pero no sustituyen una política de respaldo. En la EC2 nueva se verificaron dos nodos en un clúster, tres colas principales, tres DLQ, un exchange directo y uno topic. Mensajes sintéticos rechazados llegaron a las tres DLQ. Los microservicios de la compra todavía consumen el broker anterior; la topología nueva no demuestra por sí sola que una orden real llegue al clúster nuevo. La guía de envíos continúa en memoria y desaparece si se reinicia ese servicio.
+Las colas durables y los mensajes persistentes ayudan frente a reinicios del broker, pero no sustituyen una política de respaldo. En la EC2 nueva se verificaron dos nodos en un clúster, tres colas principales, tres DLQ, un exchange directo y uno topic. Mensajes sintéticos rechazados llegaron a las tres DLQ. Los microservicios de la compra todavía consumen el broker anterior; la topología nueva no demuestra por sí sola que una orden real llegue al clúster nuevo. La [guía de migración RabbitMQ](docs/MIGRACION-RABBITMQ.md) documenta el cambio controlado. La guía de envíos continúa en memoria y desaparece si se reinicia ese servicio.
 
 ## Kafka, analítica, WebSocket y DynamoDB
 
