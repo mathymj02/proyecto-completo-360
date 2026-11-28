@@ -31,7 +31,8 @@ Transbank y tarjetas de prueba descritas en su documentación.
 Angular -> API Gateway -> Nginx -> ms-pago -> Webpay integración
                                    | MariaDB propia
                                    | Kafka: intentos-pago -> analítica -> WebSocket
-Webpay -> Angular /payment-return -> ms-pago /commit -> orders-service -> RabbitMQ
+Webpay -> Gateway /api/v1/payments/return/:id -> Nginx -> ms-pago
+ms-pago -> 303 -> Angular /payment-return -> ms-pago /commit -> orders-service -> RabbitMQ
 ```
 
 ## Antifraude de demostración
