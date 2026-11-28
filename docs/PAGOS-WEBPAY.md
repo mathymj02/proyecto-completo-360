@@ -1,9 +1,10 @@
 # Pagos de prueba con Webpay Plus
 
-**Estado:** el código de `ms-pago` y la pantalla de retorno están en `main`;
-la integración completa en AWS aún debe probarse antes de activar el botón
-de pago en Angular. Usar exclusivamente el ambiente de integración público de
-Transbank y tarjetas de prueba descritas en su documentación.
+**Estado:** el código de `ms-pago`, la pantalla de retorno y un botón separado
+de Webpay de prueba están desplegados. La compra normal sigue disponible. La
+integración completa aún debe probarse con un pago aprobado y una orden. Usar
+exclusivamente el ambiente de integración público de Transbank y tarjetas de
+prueba descritas en su documentación.
 
 ## Flujo
 
@@ -58,9 +59,9 @@ La URL de retorno se configura como el origen HTTPS del Gateway. Abrir la
 compra desde ese mismo origen: la orden pendiente vive en `sessionStorage`,
 que el navegador separa por origen. Si se abre la tienda desde la IP HTTPS
 de EC2 y Webpay retorna al Gateway, la orden pendiente no estará disponible.
-No activar `paymentsEnabled` ni afirmar que Webpay funciona hasta comprobar
-inicio, aprobación, rechazo, retorno y publicación de orden en el ambiente de
-integración. Una transacción aprobada y una orden son operaciones distintas;
+El botón de Webpay está visible para la prueba, pero no afirmar que funciona
+de extremo a extremo hasta comprobar inicio, aprobación, rechazo, retorno y
+publicación de orden en el ambiente de integración. Una transacción aprobada y una orden son operaciones distintas;
 si falla la publicación de orden tras aprobarse el pago, la interfaz debe
 mostrar el error y evitar repetir el cobro.
 
