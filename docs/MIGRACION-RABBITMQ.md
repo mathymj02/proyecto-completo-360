@@ -18,9 +18,11 @@ continuidad si cae el nodo que aloja la cola.
    Consultar también las colas nuevas; conservar las DLQ para la evidencia.
 3. La EC2 original necesita `PLATFORM_RABBIT_USER` y
    `PLATFORM_RABBIT_PASSWORD` en su `.env` ignorado, iguales al usuario y la
-   contraseña del broker nuevo. Esta transferencia de credenciales está
-   pendiente de autorización explícita del propietario. No mostrar los valores
-   en terminal compartida, chat, commits ni registros de Compose.
+   contraseña del broker nuevo. Con autorización explícita del propietario y
+   las claves SSH verificadas, ejecutar desde el equipo local
+   `python scripts/sync-rabbit-platform-env.py --key RUTA_LLAVE --source-ip IP_PUBLICA_NUEVA --target-ip IP_PUBLICA_ORIGINAL`.
+   El script copia solo estas dos variables por SSH; no muestra sus valores.
+   No publicar `.env` ni la salida completa de `docker compose config`.
 4. En `~/proyecto-completo-360-core` de la EC2 original, actualizar `main` con
    `git pull --ff-only`. Conservar intacto `~/proyecto-completo`, que tiene
    cambios locales de HTTPS. Ejecutar `docker compose config --quiet` con los
