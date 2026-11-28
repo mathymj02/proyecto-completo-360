@@ -21,7 +21,7 @@ Esta guía distingue el código versionado de los recursos que se crean en AWS. 
 
 Para generar una cookie y sal en Linux: `openssl rand -hex 32` (ejecútalo dos veces y usa valores distintos). No pegues la salida en un chat ni en un commit. Si el broker o MariaDB ya tienen datos, confirma las credenciales actuales antes de recrearlos.
 
-En la EC2 nueva, `python3 scripts/init-payment-env.py` rellena únicamente los valores de ejemplo o ausentes en el `.env` local. Genera contraseñas y sal aleatorias, configura la URL del Gateway usada como retorno de Webpay y coloca las **credenciales públicas de integración** de Transbank. El script no muestra los valores. Las credenciales de producción se configuran por separado y nunca se versionan. Para la demostración de pago, abrir Angular desde el Gateway: la compra pendiente está en el `sessionStorage` de ese origen y Webpay debe volver allí.
+En la EC2 nueva, `python3 scripts/init-payment-env.py` rellena únicamente los valores de ejemplo o ausentes en el `.env` local. Genera contraseñas y sal aleatorias, configura la URL base del Gateway y coloca las **credenciales públicas de integración** de Transbank. El script no muestra los valores. Las credenciales de producción se configuran por separado y nunca se versionan. Para cada compra, `ms-pago` usa el origen permitido desde el que se inició y Webpay vuelve al mismo origen; la compra pendiente está en el `sessionStorage` de ese origen. Se comprobó el flujo desde el frontend HTTPS de la EC2.
 
 ## Credenciales AWS y DynamoDB
 

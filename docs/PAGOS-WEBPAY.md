@@ -63,9 +63,11 @@ en `FRONTEND_ORIGINS`; esto permite la URL de Gateway y la IP HTTPS de EC2.
 La orden pendiente vive en `sessionStorage`, que el navegador separa por
 origen. Las transacciones iniciadas antes de esta corrección conservan su URL
 de retorno original.
-El botón de Webpay está visible para la prueba, pero no afirmar que funciona
-de extremo a extremo hasta comprobar inicio, aprobación, rechazo, retorno y
-publicación de orden en el ambiente de integración. Una transacción aprobada y una orden son operaciones distintas;
+El 28-11-2026 se verificó un pago aprobado en integración: el commit respondió
+`200`, MariaDB registró un `AUTHORIZED` y la orden `ORD-EC8733FC` fue publicada
+en RabbitMQ y consumida por catálogo, notificaciones y envíos. Aún falta
+probar rechazo y recuperación ante fallos de publicación. Una transacción
+aprobada y una orden son operaciones distintas;
 si falla la publicación de orden tras aprobarse el pago, la interfaz debe
 mostrar el error y evitar repetir el cobro.
 

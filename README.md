@@ -123,7 +123,7 @@ El consumidor de analítica guarda primero el evento en DynamoDB, después actua
 
 ## Webpay Plus de integración
 
-`ms-pago` usa una MariaDB propia para los intentos. Recibe un JWT de Entra ID, solicita a Webpay un token de pago y envía al navegador a la página de Transbank. Webpay devuelve el control a una ruta del backend que acepta GET o POST, según el resultado; este reenvía a Angular. Solo después de confirmar estado `AUTHORIZED`, monto, orden y código de respuesta se publica la orden en RabbitMQ. Cada transición publica además un evento en Kafka. El antifraude de demostración bloquea el cuarto intento con el mismo **alias** en diez segundos; no recibe el número real de la tarjeta. El botón de pago del frontend sigue desactivado hasta probar una transacción de extremo a extremo en el ambiente de integración. [Flujo y límites](docs/PAGOS-WEBPAY.md).
+`ms-pago` usa una MariaDB propia para los intentos. Recibe un JWT de Entra ID, solicita a Webpay un token de pago y envía al navegador a la página de Transbank. Webpay devuelve el control a una ruta del backend que acepta GET o POST, según el resultado; este reenvía a Angular. Solo después de confirmar estado `AUTHORIZED`, monto, orden y código de respuesta se publica la orden en RabbitMQ. Cada transición publica además un evento en Kafka. El antifraude de demostración bloquea el cuarto intento con el mismo **alias** en diez segundos; no recibe el número real de la tarjeta. El botón Webpay de integración está activo y una compra aprobada completó el flujo hasta catálogo, notificaciones y envíos. [Flujo y límites](docs/PAGOS-WEBPAY.md).
 
 ## Repositorio y despliegue
 
@@ -158,9 +158,9 @@ Para compilar el código localmente se necesitan Java 17, Maven, Node.js compati
 | --- | --- | --- |
 | Frontend y catálogo | Cargaron en la EC2 tras reconstruir el frontend y corregir el certificado dentro de la imagen Nginx | Documentar y versionar un despliegue reproducible sin secretos |
 | API Gateway y CORS | Ruta `$default` del frontend, login desde Gateway y preflight `204` comprobados; las rutas de negocio mantienen el autorizador | Inventariar las demás rutas, integraciones y orígenes; probar con dominio estable |
-| Compra y RabbitMQ | Cola de stock `Ready: 1` con catálogo detenido; `Ready: 0` y stock actualizado al reiniciarlo | Probar fallos, duplicados, persistencia del broker y colas de error |
+| Compra y RabbitMQ | `ORD-EC8733FC`, originada por Webpay de integración, se publicó en el clúster nuevo; catálogo descontó stock, notificaciones recibió el mensaje y envíos creó una guía. La cola topic de auditoría recibió una copia | Repetir persistencia con catálogo detenido en el clúster nuevo; probar fallos y duplicados |
 | Seguridad | MSAL y validación JWT en tres API; authorizer configurado en AWS | Corregir, compilar y auditar Lambda; verificar firma, issuer, audience y permisos; cerrar accesos directos indebidos |
 | Operación | Docker Compose en EC2 y base MariaDB configurada localmente | Variables de entorno/secretos, TLS confiable, CI, pruebas automatizadas, observabilidad y backups |
-| Nueva evaluación | Kafka, analítica y WebSocket desplegados; evento de pago sintético guardado en DynamoDB; `ms-pago` y MariaDB propia arrancaron | Probar Webpay de extremo a extremo, migrar consumidores RabbitMQ y capturar evidencia visual según [avance](docs/AVANCE-EVALUACION.md) |
+| Nueva evaluación | Kafka, analítica, WebSocket, DynamoDB y Webpay de integración desplegados. Un pago `AUTHORIZED` generó una orden consumida por los tres servicios del nuevo clúster RabbitMQ | Probar rechazo y antifraude en AWS, completar administración de tópicos/colas y capturar evidencia visual según [avance](docs/AVANCE-EVALUACION.md) |
 
 Este README separa **código versionado**, **configuración externa observada** y **trabajo pendiente**. El objetivo es que el proyecto sirva tanto para explicar el flujo en una evaluación como para presentar un portafolio técnico verificable, sin atribuir al repositorio capacidades que todavía dependen de una configuración manual o de una prueba no realizada.
