@@ -77,3 +77,9 @@ camino de error; no se debe afirmar que se envió correo. Para probar
 persistencia sin una segunda deducción de stock, usar una copia de esa orden
 ya procesada mediante `scripts/smoke-rabbit-persistence.py`, con catálogo
 detenido; el consumidor la descartará por `orderId` duplicado al reiniciarse.
+
+**Prueba realizada:** con catálogo detenido, el script colocó la copia en
+`stock_queue` y RabbitMQ mostró `Ready=1`, mientras `orders_audit_queue`
+conservó `Ready=1`. Al reiniciar catálogo, la cola de stock pasó a `Ready=0`
+y el log indicó «Orden ya procesada, se omite: ORD-EC8733FC». La prueba no
+descontó stock por segunda vez.

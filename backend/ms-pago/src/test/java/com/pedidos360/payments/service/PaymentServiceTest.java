@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -22,6 +23,44 @@ import static org.mockito.Mockito.*;
 import org.mockito.ArgumentCaptor;
 
 class PaymentServiceTest {
+    @Test
+    void rejectedWebpayResultCannotAuthorizePayment() {
+        PaymentRepository repository = mock(PaymentRepository.class);
+        WebpayClient webpay = mock(WebpayClient.class);
+        PaymentEvents events = mock(PaymentEvents.class);
+        Payment payment = new Payment("PAY-test", "usuario-1", BigDecimal.valueOf(1000), "hash", Instant.now());
+        payment.setWebpayToken("token-test");
+        payment.setStatus("INITIATED");
+        when(repository.findById("PAY-test")).thenReturn(Optional.of(payment));
+        when(repository.save(any(Payment.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(webpay.commit("token-test")).thenReturn(
+                new WebpayClient.CommitResult("PAY-test", BigDecimal.valueOf(1000), "FAILED", -1));
+        PaymentService service = new PaymentService(repository, webpay, events,
+                "salt-de-prueba", "https://frontend.example", "https://frontend.example");
+
+        assertEquals("DECLINED", service.commit("PAY-test", "usuario-1", "token-test").status());
+        verify(events).publish(eq("usuario-1"), eq("PAY-test"), eq("DECLINED"), anyString());
+    }
+
+    @Test
+    void mismatchedWebpayAmountCannotAuthorizePayment() {
+        PaymentRepository repository = mock(PaymentRepository.class);
+        WebpayClient webpay = mock(WebpayClient.class);
+        PaymentEvents events = mock(PaymentEvents.class);
+        Payment payment = new Payment("PAY-test", "usuario-1", BigDecimal.valueOf(1000), "hash", Instant.now());
+        payment.setWebpayToken("token-test");
+        payment.setStatus("INITIATED");
+        when(repository.findById("PAY-test")).thenReturn(Optional.of(payment));
+        when(repository.save(any(Payment.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(webpay.commit("token-test")).thenReturn(
+                new WebpayClient.CommitResult("PAY-test", BigDecimal.valueOf(900), "AUTHORIZED", 0));
+        PaymentService service = new PaymentService(repository, webpay, events,
+                "salt-de-prueba", "https://frontend.example", "https://frontend.example");
+
+        assertEquals("DECLINED", service.commit("PAY-test", "usuario-1", "token-test").status());
+        verify(events).publish(eq("usuario-1"), eq("PAY-test"), eq("DECLINED"), anyString());
+    }
+
     @Test
     void fourthAttemptWithSameAliasIsBlockedBeforeWebpay() {
         PaymentRepository repository = mock(PaymentRepository.class);
