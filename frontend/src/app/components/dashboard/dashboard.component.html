@@ -199,8 +199,12 @@
       </div>
 
       <button class="btn-checkout" (click)="procesarCompra()" [disabled]="procesandoCompra">
-        <span *ngIf="!procesandoCompra">{{ paymentsEnabled ? 'Pagar con Webpay y emitir orden' : 'Finalizar Compra y Emitir Orden' }}</span>
+        <span *ngIf="!procesandoCompra">Finalizar Compra y Emitir Orden</span>
         <span *ngIf="procesandoCompra">Procesando compra...</span>
+      </button>
+
+      <button *ngIf="paymentsEnabled" class="btn-checkout" (click)="procesarCompra(true)" [disabled]="procesandoCompra">
+        Pagar con Webpay (ambiente de prueba)
       </button>
 
       <button class="btn-clear-cart" (click)="vaciarCarrito()" [disabled]="procesandoCompra">

@@ -201,11 +201,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return this.carrito.items.reduce((acc: number, item: any) => acc + (item.subtotal || item.precioUnitario * item.cantidad), 0);
   }
 
-  procesarCompra(): void {
+  procesarCompra(useWebpay = false): void {
     if (this.procesandoCompra || !this.carrito?.items?.length) return;
     this.procesandoCompra = true;
     this.error = null;
-    if (environment.paymentsEnabled) {
+    if (useWebpay && environment.paymentsEnabled) {
       const pendingOrder = {
         clienteEmail: this.usuarioActual || '',
         total: this.calcularTotalCarrito(),
