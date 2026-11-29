@@ -52,6 +52,11 @@ RabbitMQ original para desplegar el panel.
 
 ## Evidencia para la evaluación
 
+- En la EC2 nueva, ejecutar `python3 scripts/smoke-websocket-analytics.py`.
+  Abre una conexión WebSocket, publica un `VIEW_PRODUCT` sintético en Kafka
+  mediante el script existente y comprueba que `productViews` aumente en
+  **esa misma conexión**, sin refrescar ni consultar REST. No simula una
+  compra ni una vista real de un usuario.
 - Abrir el panel y comprobar que recibe una instantánea inicial sin refrescar.
 - Abrir el detalle de un producto y agregarlo al carrito. Eso debe aumentar
   `productViews` y `cartAdds` mediante eventos reales de Kafka.
