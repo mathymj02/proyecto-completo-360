@@ -65,8 +65,11 @@ origen. Las transacciones iniciadas antes de esta corrección conservan su URL
 de retorno original.
 El 28-11-2026 se verificó un pago aprobado en integración: el commit respondió
 `200`, MariaDB registró un `AUTHORIZED` y la orden `ORD-EC8733FC` fue publicada
-en RabbitMQ y consumida por catálogo, notificaciones y envíos. Aún falta
-probar rechazo y recuperación ante fallos de publicación. El correo SMTP no
+en RabbitMQ y consumida por catálogo, notificaciones y envíos. El 29-11 se
+probó otra transacción con la tarjeta de rechazo de integración: el frontend
+mostró que Webpay no autorizó el pago, MariaDB registró `DECLINED`, analítica
+consumió ese estado desde Kafka y no se observó una orden nueva en RabbitMQ.
+Aún falta probar recuperación ante fallos de publicación. El correo SMTP no
 salió: el consumidor de notificaciones envió ese mensaje a su DLQ. Una transacción
 aprobada y una orden son operaciones distintas;
 si falla la publicación de orden tras aprobarse el pago, la interfaz debe
