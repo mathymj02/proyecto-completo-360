@@ -25,7 +25,46 @@ En la EC2 nueva, `python3 scripts/init-payment-env.py` rellena únicamente los v
 
 ## Credenciales AWS y DynamoDB
 
-En EC2, asocia un **IAM instance profile** con permisos mínimos sobre la tabla: `dynamodb:PutItem` y `dynamodb:DescribeTable`. El SDK usa la cadena de credenciales predeterminada y recibe credenciales temporales del rol. No hace falta colocar `AWS_ACCESS_KEY_ID` ni `AWS_SECRET_ACCESS_KEY` en `.env`. En un equipo local se puede usar un perfil de AWS CLI con permisos equivalentes. El ejemplo usa una tabla con clave de partición `eventId` de tipo String y capacidad bajo demanda. El código fuente prepara esta integración; hasta verificar rol, tabla y eventos escritos en AWS, no afirmar que DynamoDB funciona en producción.
+La tabla `Pedidos360Events` se creó en `us-east-1` con clave de partición
+`eventId` de tipo String y facturación bajo demanda. Se observó en estado
+`ACTIVE` y una consulta del 29-11-2026 contó 26 eventos guardados.
+Esas comprobaciones pertenecen al laboratorio y deben repetirse si se reinicia.
+
+La EC2 nueva tiene asociado `LabInstanceProfile` (rol `LabRole`). El SDK de AWS
+usa la cadena de credenciales predeterminada y obtiene credenciales temporales
+del rol; **no** hay `AWS_ACCESS_KEY_ID` ni `AWS_SECRET_ACCESS_KEY` en `.env`.
+Para un despliegue propio conviene restringir el rol a `dynamodb:PutItem` y
+`dynamodb:DescribeTable` sobre esta tabla, además de los permisos de lectura
+que se necesiten para inspeccionarla. El perfil del laboratorio tiene políticas
+administradas por VocLabs y no debe presentarse como un ejemplo de privilegios
+mínimos.
+
+En `.env` de la EC2 nueva se configuró `DYNAMODB_ENABLED=true`, junto con
+`DYNAMODB_TABLE=Pedidos360Events` y `AWS_REGION=us-east-1`. El archivo
+`docker-compose.platform-ec2.yml` entrega esas variables al contenedor
+`analytics-recommendations`; su `application.yml` las lee con `${...}`.
+Cuando el consumidor procesa eventos de `navegacion-productos` o
+`intentos-pago`, `DynamoEventStore` llama a `PutItem`. La tabla guarda eventos
+individuales; los contadores del panel WebSocket se mantienen en memoria.
+
+Para enseñar la configuración en la defensa:
+
+1. Abrir **EC2 → Instances → EC2 nueva → Security → IAM role** y mostrar
+   `LabInstanceProfile` / `LabRole`.
+2. Abrir **DynamoDB → Tables → Pedidos360Events** y mostrar estado `Active`,
+   clave `eventId` y modo bajo demanda.
+3. Abrir **Explore table items** y mostrar un evento `PAYMENT_ATTEMPT` o
+   `VIEW_PRODUCT`; ocultar el atributo `userId` si se comparte una captura.
+4. En la terminal de la EC2 nueva, desde la raíz del proyecto, ejecutar
+   `bash scripts/check-dynamodb.sh`. Solo imprime identidad, estado y recuento.
+5. En el código, mostrar `docker-compose.platform-ec2.yml`,
+   `backend/analytics-recommendations/src/main/resources/application.yml` y
+   `DynamoEventStore.java` para explicar de dónde salen las variables y dónde
+   ocurre el `PutItem`.
+
+Si `DYNAMODB_ENABLED=false`, analítica sigue consumiendo Kafka y mostrando
+métricas, pero no escribe eventos en DynamoDB. Cambiar `.env` exige recrear
+`analytics-recommendations` para que reciba el valor nuevo.
 
 ## API Gateway, Lambda y CORS
 
