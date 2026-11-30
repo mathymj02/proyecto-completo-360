@@ -42,6 +42,8 @@ Actualizado el 30 de noviembre de 2026. **Implementado en código** significa qu
 
 **SMTP 30-11-2026:** la EC2 original alcanzó `smtp.gmail.com:587`. Se desplegó `notifications-service` con remitente configurable y tiempos de espera; dos pruebas del servicio de correo y una del controlador pasaron. El endpoint manual de envío devolvió `403` por defecto; `/ping` y el frontend devolvieron `200`. La cuenta Gmail y su contraseña de aplicación aún no se han configurado en el `.env` privado: **no hay evidencia de correo entregado**. El mensaje histórico permanece en `notifications_dlq` y no se reenvía automáticamente.
 
+**Alcance de correo y antifraude:** la cuenta Google institucional no permite activar verificación en dos pasos; el rol `LabRole` de la EC2 nueva recibió `AccessDenied` al consultar SES. Las pautas EP5/EP6 y el enunciado anterior no incluyen un indicador específico de entrega real por email, por lo que se dejó el proveedor de correo pendiente. `scripts/smoke-antifraud-live.py` prepara una prueba del cuarto intento contra API Gateway usando un access token que el usuario introduce solo en la terminal; crea tres sesiones de integración sin pagarlas y espera un `429` en la cuarta. El script todavía no se ha ejecutado en AWS y no constituye evidencia hasta que devuelva el resultado esperado.
+
 | Requisito | Estado comprobado | Falta para demostrarlo |
 | --- | --- | --- |
 | Angular, Entra ID, JWT, API Gateway para API y RabbitMQ básico | Demostrado en evaluación anterior: compra encolada con catálogo detenido y stock actualizado al reiniciarlo. | Repetir tras el nuevo despliegue; probar token válido e inválido. |
