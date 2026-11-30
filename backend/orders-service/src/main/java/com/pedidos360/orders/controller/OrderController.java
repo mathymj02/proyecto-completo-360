@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.UUID;
 
 @RestController
@@ -35,7 +36,15 @@ public class OrderController {
         if (!paymentVerifier.isAllowed(request.getPaymentId(), request.getTotal(), authorization)) {
             return ResponseEntity.status(HttpStatus.PAYMENT_REQUIRED).build();
         }
-        request.setOrderId("ORD-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
+        // Un reintento del mismo pago conserva el ID. Catalogo deduplica por
+        // orderId y evita descontar stock dos veces si se repite la publicacion.
+        String paymentId = request.getPaymentId();
+        if (paymentId != null && !paymentId.isBlank() && !paymentId.matches("PAY-[a-f0-9]{20}")) {
+            return ResponseEntity.badRequest().build();
+        }
+        request.setOrderId(paymentId == null || paymentId.isBlank()
+                ? "ORD-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(Locale.ROOT)
+                : "ORD-" + paymentId.substring(4).toUpperCase(Locale.ROOT));
         if (request.getFecha() == null || request.getFecha().isEmpty()) {
             request.setFecha(LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")));
         }

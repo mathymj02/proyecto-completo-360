@@ -29,4 +29,8 @@ export class PaymentsService {
   commit(paymentId: string, token: string): Observable<PaymentStatus> {
     return this.http.post<PaymentStatus>(`${this.url}/${encodeURIComponent(paymentId)}/commit`, { token });
   }
+
+  get(paymentId: string): Observable<PaymentStatus> {
+    return this.http.get<PaymentStatus>(`${this.url}/${encodeURIComponent(paymentId)}`);
+  }
 }
